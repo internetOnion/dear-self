@@ -1,7 +1,7 @@
-import "package:dear_self/models/timestamp.dart";
+import 'package:dear_self/models/timestamp.dart';
 
-import "entry_photo.dart";
-import "mood.dart";
+import 'entry_photo.dart';
+import 'mood.dart';
 
 class Entry {
   final String id;
@@ -55,14 +55,14 @@ class Entry {
 
   Map<String, dynamic> toMap() {
     return {
-      "id": id,
-      "journal_id": journalId,
-      "title": title,
-      "body": body,
-      "mood": mood?.name,
-      "scene_id": sceneId,
-      "created_at": createdAt.toUtc().millisecondsSinceEpoch,
-      "updated_at": updatedAt.toUtc().millisecondsSinceEpoch,
+      'id': id,
+      'journal_id': journalId,
+      'title': title,
+      'body': body,
+      'mood': mood?.name,
+      'scene_id': sceneId,
+      'created_at': createdAt.toUtc().millisecondsSinceEpoch,
+      'updated_at': updatedAt.toUtc().millisecondsSinceEpoch,
     };
   }
 
@@ -70,20 +70,20 @@ class Entry {
     Map<String, dynamic> map, [
     List<EntryPhoto> photos = const [],
   ]) {
-    final moodName = map["mood"] as String?;
+    final moodName = map['mood'] as String?;
     return Entry(
-      id: map["id"] as String,
-      journalId: map["journal_id"] as String,
-      title: (map["title"] as String?) ?? "",
-      body: (map["body"] as String?) ?? "",
+      id: map['id'] as String,
+      journalId: map['journal_id'] as String,
+      title: (map['title'] as String?) ?? '',
+      body: (map['body'] as String?) ?? '',
       mood: moodName != null ? Mood.values.byName(moodName) : null,
-      sceneId: map["scene_id"] as String,
+      sceneId: map['scene_id'] as String,
       createdAt: DateTime.fromMillisecondsSinceEpoch(
-        map["created_at"] as int,
+        map['created_at'] as int,
         isUtc: true,
       ),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(
-        map["updated_at"] as int,
+        map['updated_at'] as int,
         isUtc: true,
       ),
       photos: photos,
