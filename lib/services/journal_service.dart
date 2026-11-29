@@ -1,35 +1,42 @@
-import "package:dear_self/models/journal.dart";
-import "package:dear_self/services/memory_storage.dart";
-import "package:uuid/uuid.dart";
+import 'package:characters/characters.dart';
+import 'package:dear_self/models/journal.dart';
+import 'package:dear_self/services/memory_storage.dart';
+import 'package:dear_self/services/service_exceptions.dart';
+import 'package:uuid/uuid.dart';
 
 class JournalService {
   final MemoryStorage _storage;
   final DateTime Function() _clock;
 
   static const int maxNameLength = 30;
-  static const String defaultName = "My Journal";
+  static const String defaultName = 'My Journal';
 
   JournalService(this._storage, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
-  void _validateName(String name, List<Journal> existing, {String? exceptId}) {
+  // check format only
+  static ValidationRule? validateName(String name) {
     final trimmed = name.trim();
 
     if (trimmed.isEmpty) {
-      throw ArgumentError("Journal name cannot be empty");
+      return ValidationRule.nameEmpty;
     }
-    if (trimmed.length > maxNameLength) {
-      throw ArgumentError(
-        "Journal name must be at most $maxNameLength characters",
-      );
+    if (trimmed.characters.length > maxNameLength) {
+      return ValidationRule.nameTooLong;
     }
 
-    for (final journal in existing) {
-      if (journal.id == exceptId) {
-        continue;
-      }
-      if (journal.name.toLowerCase() == trimmed.toLowerCase()) {
-        throw ArgumentError('A journal named "$trimmed" already exists');
+    return null;
+  }
+
+  // check format and uniqueness
+  void _validateName(String name, {String? exceptId}) {
+    final violation = validateName(name);
+    if (violation != null) throw ValidationException(violation);
+
+    final lowered = name.toLowerCase();
+    for (final journal in _storage.getJournals()) {
+      if (journal.name.toLowerCase() == lowered) {
+        throw ConflictException('A journal named "$name" already exists');
       }
     }
   }
@@ -39,11 +46,12 @@ class JournalService {
   }
 
   Journal create(String name) {
-    _validateName(name, _storage.getJournals());
+    final trimmed = name.trim();
+    _validateName(trimmed);
 
     final journal = Journal(
       id: const Uuid().v4(),
-      name: name.trim(),
+      name: trimmed,
       createdAt: _clock(),
     );
 
@@ -54,12 +62,13 @@ class JournalService {
   Journal rename(String id, String newName) {
     final existing = _storage.getJournal(id);
     if (existing == null) {
-      throw StateError("Journal not found: $id");
+      throw NotFoundException('Journal not found: $id');
     }
 
-    _validateName(newName, _storage.getJournals(), exceptId: id);
+    final trimmed = newName.trim();
+    _validateName(trimmed, exceptId: id);
 
-    final updated = existing.copyWith(name: newName.trim());
+    final updated = existing.copyWith(name: trimmed);
     _storage.saveJournal(updated);
 
     return updated;
@@ -72,7 +81,7 @@ class JournalService {
   void delete(String id) {
     final journals = _storage.getJournals();
     if (journals.length <= 1 && _storage.getJournal(id) != null) {
-      throw StateError("Cannot delete the last journal");
+      throw const ConflictException('Cannot delete the last journal');
     }
 
     _storage.deleteJournal(id);

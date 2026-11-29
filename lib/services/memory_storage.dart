@@ -1,6 +1,6 @@
-import "package:dear_self/models/entry.dart";
-import "package:dear_self/models/journal.dart";
-import "package:uuid/uuid.dart";
+import 'package:dear_self/models/entry.dart';
+import 'package:dear_self/models/journal.dart';
+import 'package:uuid/uuid.dart';
 
 class MemoryStorage {
   final Map<String, Entry> _entries = {};
@@ -13,7 +13,7 @@ class MemoryStorage {
 
     final journal = Journal(
       id: const Uuid().v4(),
-      name: "My Journal",
+      name: 'My Journal',
       createdAt: now,
     );
 

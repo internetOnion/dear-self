@@ -1,8 +1,10 @@
-import "package:dear_self/models/entry.dart";
-import "package:dear_self/models/entry_photo.dart";
-import "package:dear_self/models/mood.dart";
-import "package:dear_self/services/memory_storage.dart";
-import "package:uuid/uuid.dart";
+import 'package:characters/characters.dart';
+import 'package:dear_self/models/entry.dart';
+import 'package:dear_self/models/entry_photo.dart';
+import 'package:dear_self/models/mood.dart';
+import 'package:dear_self/services/memory_storage.dart';
+import 'package:dear_self/services/service_exceptions.dart';
+import 'package:uuid/uuid.dart';
 
 class EntryService {
   final MemoryStorage _storage;
@@ -13,10 +15,6 @@ class EntryService {
 
   EntryService(this._storage, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
-
-  bool _canSave(String title, String body) {
-    return title.trim().isNotEmpty || body.trim().isNotEmpty;
-  }
 
   static List<Entry> filter(List<Entry> entries, String query) {
     final keyword = query.trim().toLowerCase();
@@ -36,18 +34,15 @@ class EntryService {
     return result;
   }
 
-  List<Entry> getTimeline({String? journalId}) {
-    return _storage.getEntries(journalId: journalId);
-  }
+  List<Entry> getTimeline({String? journalId}) =>
+      _storage.getEntries(journalId: journalId);
 
   List<Entry> search(String query, {String? journalId}) {
     final entries = getTimeline(journalId: journalId);
     return filter(entries, query);
   }
 
-  Entry? getById(String id) {
-    return _storage.getEntry(id);
-  }
+  Entry? getById(String id) => _storage.getEntry(id);
 
   Entry? getNewest() {
     final entries = _storage.getEntries();
@@ -66,24 +61,28 @@ class EntryService {
     required String sceneId,
     List<EntryPhoto> photos = const [],
   }) {
+    final trimmedTitle = title.trim();
+
     _validateEntry(
       journalId: journalId,
-      title: title,
+      title: trimmedTitle,
       body: body,
+      sceneId: sceneId,
       photos: photos,
     );
 
+    final id = const Uuid().v4();
     final now = _clock();
     final entry = Entry(
-      id: const Uuid().v4(),
+      id: id,
       journalId: journalId,
-      title: title,
+      title: trimmedTitle,
       body: body,
       mood: mood,
       sceneId: sceneId,
       createdAt: now,
       updatedAt: now,
-      photos: photos,
+      photos: _linkPhotos(id, photos),
     );
 
     _storage.saveEntry(entry);
@@ -91,17 +90,27 @@ class EntryService {
   }
 
   Entry update(Entry entry) {
+    final existing = _storage.getEntry(entry.id);
+    if (existing == null) {
+      throw NotFoundException('Entry not found: ${entry.id}');
+    }
+
+    final trimmedTitle = entry.title.trim();
+
     _validateEntry(
-      journalId: entry.journalId,
-      title: entry.title,
+      journalId: existing.journalId,
+      title: trimmedTitle,
       body: entry.body,
+      sceneId: entry.sceneId,
       photos: entry.photos,
     );
 
-    final existing = _storage.getEntry(entry.id);
     final updated = entry.copyWith(
-      createdAt: existing?.createdAt ?? entry.createdAt,
+      journalId: existing.journalId,
+      title: trimmedTitle,
+      createdAt: existing.createdAt,
       updatedAt: _clock(),
+      photos: _linkPhotos(entry.id, entry.photos),
     );
 
     _storage.saveEntry(updated);
@@ -112,23 +121,47 @@ class EntryService {
     _storage.deleteEntry(id);
   }
 
+  static List<EntryPhoto> _linkPhotos(
+    String entryId,
+    List<EntryPhoto> photos,
+  ) => [
+    for (final (i, photo) in photos.indexed)
+      photo.copyWith(entryId: entryId, position: i),
+  ];
+
   void _validateEntry({
     required String journalId,
     required String title,
     required String body,
+    required String sceneId,
     required List<EntryPhoto> photos,
   }) {
     if (_storage.getJournal(journalId) == null) {
-      throw StateError("Journal not found: $journalId");
+      throw NotFoundException('Journal not found: $journalId');
     }
-    if (!_canSave(title, body)) {
-      throw ArgumentError("Entry must have a title or body");
+
+    if (sceneId.trim().isEmpty) {
+      throw ArgumentError.value(sceneId, 'sceneId', 'must not be empty');
     }
-    if (title.length > maxTitleLength) {
-      throw ArgumentError("Title must be at most $maxTitleLength characters");
-    }
-    if (photos.length > maxPhotos) {
-      throw ArgumentError("An entry can have at most $maxPhotos photos");
-    }
+
+    final violation =
+        validateContent(title, body) ??
+        validateTitle(title) ??
+        validatePhotos(photos);
+
+    if (violation != null) throw ValidationException(violation);
   }
+
+  static ValidationRule? validateContent(String title, String body) =>
+      (title.trim().isEmpty && body.trim().isEmpty)
+      ? ValidationRule.contentEmpty
+      : null;
+
+  static ValidationRule? validateTitle(String title) =>
+      title.trim().characters.length > maxTitleLength
+      ? ValidationRule.titleTooLong
+      : null;
+
+  static ValidationRule? validatePhotos(List<EntryPhoto> photos) =>
+      photos.length > maxPhotos ? ValidationRule.tooManyPhotos : null;
 }
