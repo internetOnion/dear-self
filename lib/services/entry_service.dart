@@ -1,6 +1,5 @@
 import 'package:characters/characters.dart';
 import 'package:dear_self/models/entry.dart';
-import 'package:dear_self/models/entry_photo.dart';
 import 'package:dear_self/models/mood.dart';
 import 'package:dear_self/services/memory_storage.dart';
 import 'package:dear_self/services/service_exceptions.dart';
@@ -59,7 +58,7 @@ class EntryService {
     required String body,
     Mood? mood,
     required String sceneId,
-    List<EntryPhoto> photos = const [],
+    List<String> photos = const [],
   }) {
     final trimmedTitle = title.trim();
 
@@ -82,7 +81,7 @@ class EntryService {
       sceneId: sceneId,
       createdAt: now,
       updatedAt: now,
-      photos: _linkPhotos(id, photos),
+      photos: List<String>.from(photos),
     );
 
     _storage.saveEntry(entry);
@@ -110,7 +109,7 @@ class EntryService {
       title: trimmedTitle,
       createdAt: existing.createdAt,
       updatedAt: _clock(),
-      photos: _linkPhotos(entry.id, entry.photos),
+      photos: List<String>.from(entry.photos),
     );
 
     _storage.saveEntry(updated);
@@ -121,20 +120,12 @@ class EntryService {
     _storage.deleteEntry(id);
   }
 
-  static List<EntryPhoto> _linkPhotos(
-    String entryId,
-    List<EntryPhoto> photos,
-  ) => [
-    for (final (i, photo) in photos.indexed)
-      photo.copyWith(entryId: entryId, position: i),
-  ];
-
   void _validateEntry({
     required String journalId,
     required String title,
     required String body,
     required String sceneId,
-    required List<EntryPhoto> photos,
+    required List<String> photos,
   }) {
     if (_storage.getJournal(journalId) == null) {
       throw NotFoundException('Journal not found: $journalId');
@@ -162,6 +153,6 @@ class EntryService {
       ? ValidationRule.titleTooLong
       : null;
 
-  static ValidationRule? validatePhotos(List<EntryPhoto> photos) =>
+  static ValidationRule? validatePhotos(List<String> photos) =>
       photos.length > maxPhotos ? ValidationRule.tooManyPhotos : null;
 }
