@@ -27,27 +27,4 @@ class Scene {
     moods: {},
     textTone: TextTone.dark,
   );
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    return other is Scene &&
-        other.id == id &&
-        other.name == name &&
-        other.imageAsset == imageAsset &&
-        other.prompt == prompt &&
-        other.textTone == textTone &&
-        other.moods.length == moods.length &&
-        other.moods.containsAll(moods);
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    name,
-    imageAsset,
-    prompt,
-    textTone,
-    Object.hashAllUnordered(moods),
-  );
 }

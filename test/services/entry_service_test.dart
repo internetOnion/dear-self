@@ -1,4 +1,3 @@
-import 'package:dear_self/models/entry_photo.dart';
 import 'package:dear_self/models/mood.dart';
 import 'package:dear_self/services/entry_service.dart';
 import 'package:dear_self/services/journal_service.dart';
@@ -8,10 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 final storageStart = DateTime.utc(2026, 1, 1);
 
-List<EntryPhoto> makePhotos(int count) => List.generate(
-  count,
-  (i) => EntryPhoto(id: 'p-$i', relativePath: 'photos/$i.jpg', position: i),
-);
+List<String> makePhotos(int count) =>
+    List.generate(count, (i) => 'photos/$i.jpg');
 
 Matcher throwsValidation(ValidationRule rule) =>
     throwsA(isA<ValidationException>().having((e) => e.rule, 'rule', rule));
@@ -408,33 +405,22 @@ void main() {
   });
 
   group('photos', () {
-    // Photos as a caller might build them: no entryId, positions out of order.
-    final unlinked = [
-      const EntryPhoto(id: 'a', relativePath: 'a.jpg', position: 7),
-      const EntryPhoto(id: 'b', relativePath: 'b.jpg', entryId: 'wrong'),
-      const EntryPhoto(id: 'c', relativePath: 'c.jpg', position: 2),
-    ];
+    const samplePhotos = ['a.jpg', 'b.jpg', 'c.jpg'];
 
-    void expectLinked(List<EntryPhoto> photos, String entryId) {
-      expect(photos.map((p) => p.id), ['a', 'b', 'c']);
-      expect(photos.map((p) => p.entryId), everyElement(entryId));
-      expect(photos.map((p) => p.position), [0, 1, 2]);
-    }
-
-    test('create links photos to the new entry, in list order', () {
+    test('create keeps photos in list order', () {
       final entry = entryService.create(
         journalId: journalId,
         title: 'Title',
         body: '',
         sceneId: 'scene-1',
-        photos: unlinked,
+        photos: samplePhotos,
       );
 
-      expectLinked(entry.photos, entry.id);
-      expectLinked(memoryStorage.getEntry(entry.id)!.photos, entry.id);
+      expect(entry.photos, ['a.jpg', 'b.jpg', 'c.jpg']);
+      expect(memoryStorage.getEntry(entry.id)!.photos, ['a.jpg', 'b.jpg', 'c.jpg']);
     });
 
-    test('update relinks photos and renumbers positions', () {
+    test('update replaces photos in list order', () {
       final entry = entryService.create(
         journalId: journalId,
         title: 'Title',
@@ -442,43 +428,26 @@ void main() {
         sceneId: 'scene-1',
       );
 
-      final updated = entryService.update(entry.copyWith(photos: unlinked));
+      final updated = entryService.update(entry.copyWith(photos: samplePhotos));
 
-      expectLinked(updated.photos, entry.id);
-      expectLinked(memoryStorage.getEntry(entry.id)!.photos, entry.id);
+      expect(updated.photos, ['a.jpg', 'b.jpg', 'c.jpg']);
+      expect(memoryStorage.getEntry(entry.id)!.photos, ['a.jpg', 'b.jpg', 'c.jpg']);
     });
 
-    test('reordering photos on update renumbers them', () {
+    test('reordering photos on update keeps the new order', () {
       final entry = entryService.create(
         journalId: journalId,
         title: 'Title',
         body: '',
         sceneId: 'scene-1',
-        photos: unlinked,
+        photos: samplePhotos,
       );
 
       final updated = entryService.update(
         entry.copyWith(photos: entry.photos.reversed.toList()),
       );
 
-      expect(updated.photos.map((p) => p.id), ['c', 'b', 'a']);
-      expect(updated.photos.map((p) => p.position), [0, 1, 2]);
-    });
-
-    test('photo paths are kept as given', () {
-      final entry = entryService.create(
-        journalId: journalId,
-        title: 'Title',
-        body: '',
-        sceneId: 'scene-1',
-        photos: unlinked,
-      );
-
-      expect(entry.photos.map((p) => p.relativePath), [
-        'a.jpg',
-        'b.jpg',
-        'c.jpg',
-      ]);
+      expect(updated.photos, ['c.jpg', 'b.jpg', 'a.jpg']);
     });
   });
 }

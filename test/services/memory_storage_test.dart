@@ -1,5 +1,4 @@
 import 'package:dear_self/models/entry.dart';
-import 'package:dear_self/models/entry_photo.dart';
 import 'package:dear_self/models/journal.dart';
 import 'package:dear_self/services/memory_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +10,7 @@ Entry makeEntry({
   String journalId = 'j-1',
   String title = 'Title',
   DateTime? createdAt,
-  List<EntryPhoto> photos = const [],
+  List<String> photos = const [],
 }) {
   final time = createdAt ?? DateTime.utc(2026, 1, 1);
 
@@ -113,10 +112,7 @@ void main() {
     });
 
     test("an entry's photos come back unchanged", () {
-      const photos = [
-        EntryPhoto(id: 'p-1', relativePath: 'photos/p-1.jpg'),
-        EntryPhoto(id: 'p-2', relativePath: 'photos/p-2.jpg'),
-      ];
+      const photos = ['photos/p-1.jpg', 'photos/p-2.jpg'];
       storage.saveEntry(makeEntry(photos: photos));
 
       expect(storage.getEntry('e-1')!.photos, photos);
