@@ -1,0 +1,129 @@
+import 'package:dear_self/models/entry.dart';
+import 'package:dear_self/models/journal.dart';
+
+class JournalingService {
+  final List<Journal> _journals;
+  final List<Entry> _entries = [];
+  final int _maxJournalNameLength = 100;
+  final int _maxEntryTitleLength = 1000;
+  final int _maxEntryBodyLength = 10000;
+
+  JournalingService() : _journals = [Journal('Journal')];
+
+  List<Journal> getAllJournals() => List.of(_journals);
+
+  List<Entry> getEntriesByJournalId(String id) =>
+      _entries.where((e) => e.journalId == id).toList();
+
+  Journal? getJournalById(String id) =>
+      _journals.where((j) => j.id == id).firstOrNull;
+
+  void createJournal(String name) {
+    final String trimName = name.trim();
+    if (trimName.isEmpty) {
+      throw ArgumentError('Journal name cannot be empty');
+    } else if (trimName.length > _maxJournalNameLength) {
+      throw ArgumentError(
+        'Journal name length cannot be larger than $_maxJournalNameLength',
+      );
+    }
+
+    Journal newJournal = Journal(trimName);
+    _journals.add(newJournal);
+  }
+
+  void updateJournal(String id, String name) {
+    final String trimName = name.trim();
+    if (trimName.isEmpty) {
+      throw ArgumentError('Journal name cannot be empty');
+    } else if (trimName.length > _maxJournalNameLength) {
+      throw ArgumentError(
+        'Journal name length cannot be larger than $_maxJournalNameLength',
+      );
+    }
+
+    int index = _journals.indexWhere((j) => j.id == id);
+    if (index == -1) {
+      throw Exception("Journal doesn't exist");
+    }
+
+    _journals[index] = _journals[index].copyWith(name: trimName);
+  }
+
+  void deleteJournal(String id) {
+    _entries.removeWhere((e) => e.journalId == id);
+    _journals.removeWhere((j) => j.id == id);
+  }
+
+  List<Entry> getAllEntries() => List.of(_entries);
+
+  Entry? getEntryById(String id) =>
+      _entries.where((e) => e.id == id).firstOrNull;
+
+  void addEntry({
+    required String journalId,
+    required String title,
+    required String body,
+    required Mood mood,
+  }) {
+    _validateEntry(title, body);
+
+    Journal? journal = getJournalById(journalId);
+    if (journal == null) {
+      throw Exception('Journal does not exist');
+    }
+
+    Entry newEntry = Entry(
+      journalId: journalId,
+      title: title,
+      body: body,
+      mood: mood,
+    );
+    _entries.add(newEntry);
+  }
+
+  void updateEntry(String id, {String? title, String? body, Mood? mood}) {
+    int index = _entries.indexWhere((e) => e.id == id);
+    if (index == -1) {
+      throw Exception('Entry does not exist');
+    }
+
+    Entry updatedEntry = _entries[index].copyWith(
+      title: title,
+      body: body,
+      mood: mood,
+    );
+    _validateEntry(updatedEntry.title, updatedEntry.body);
+    _entries[index] = updatedEntry;
+  }
+
+  void deleteEntry(String id) {
+    _entries.removeWhere((e) => e.id == id);
+  }
+
+  void _validateEntry(String title, String body) {
+    _validateEntryContent(title, body);
+    _validateEntryTitle(title);
+    _validateEntryBody(body);
+  }
+
+  void _validateEntryContent(String title, String body) {
+    if (body.trim().isEmpty && title.trim().isEmpty) {
+      throw ArgumentError('Entry must have a title or a body');
+    }
+  }
+
+  void _validateEntryTitle(String title) {
+    if (title.length > _maxEntryTitleLength) {
+      throw ArgumentError(
+        'title cannot exceed $_maxEntryTitleLength characters',
+      );
+    }
+  }
+
+  void _validateEntryBody(String body) {
+    if (body.length > _maxEntryBodyLength) {
+      throw ArgumentError('body cannot exceed $_maxEntryBodyLength characters');
+    }
+  }
+}
