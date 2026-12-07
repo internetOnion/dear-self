@@ -8,12 +8,14 @@ class Entry {
   final String title;
   final String body;
   final Mood mood;
+  final DateTime createdAt;
 
   Entry({
     required this.journalId,
     required this.title,
     required this.body,
     required this.mood,
+    required this.createdAt,
   }) : id = uuid.v6();
 
   const Entry._({
@@ -22,6 +24,7 @@ class Entry {
     required this.title,
     required this.body,
     required this.mood,
+    required this.createdAt,
   });
 
   Entry copyWith({String? title, String? body, Mood? mood}) => Entry._(
@@ -30,5 +33,6 @@ class Entry {
     title: title ?? this.title,
     body: body ?? this.body,
     mood: mood ?? this.mood,
+    createdAt: createdAt,
   );
 }

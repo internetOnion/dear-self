@@ -78,6 +78,7 @@ class JournalingService {
       title: title,
       body: body,
       mood: mood,
+      createdAt: DateTime.now(),
     );
     _entries.add(newEntry);
   }
