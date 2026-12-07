@@ -9,86 +9,191 @@ void main() {
     service = JournalingService();
   });
 
-  test('create journal', () {
-    service.createJournal('Travel');
+    test('create journal', () {
+      service.createJournal('Travel');
 
-    final journals = service.getAllJournals();
-    expect(journals.length, 2);
-    expect(journals.last.name, 'Travel');
-  });
+      final journals = service.getAllJournals();
+      expect(journals.length, 2);
+      expect(journals.last.name, 'Travel');
+    });
 
-  test('update journal', () {
-    final journal = service.getAllJournals().first;
+    test('update journal', () {
+      final journal = service.getAllJournals().first;
 
-    service.updateJournal(journal.id, 'My Daily Journal');
+      service.updateJournal(journal.id, 'My Daily Journal');
 
-    final updated = service.getJournalById(journal.id);
-    expect(updated?.name, 'My Daily Journal');
-  });
+      final updated = service.getJournalById(journal.id);
+      expect(updated?.name, 'My Daily Journal');
+    });
 
-  test('delete journal', () {
-    service.createJournal('Work');
-    final workJournal = service.getAllJournals().last;
+    test('delete journal', () {
+      service.createJournal('Work');
+      final workJournal = service.getAllJournals().last;
 
-    service.deleteJournal(workJournal.id);
+      service.deleteJournal(workJournal.id);
 
-    expect(service.getAllJournals().length, 1);
-    expect(service.getJournalById(workJournal.id), isNull);
-  });
+      expect(service.getAllJournals().length, 1);
+      expect(service.getJournalById(workJournal.id), isNull);
+    });
 
-  test('create entry', () {
-    final journal = service.getAllJournals().first;
+    test('create entry', () {
+      final journal = service.getAllJournals().first;
 
-    service.addEntry(
-      journalId: journal.id,
-      title: 'Good Day',
-      body: 'Had coffee with friends.',
-      mood: Mood.good,
-    );
+      service.addEntry(
+        journalId: journal.id,
+        title: 'Good Day',
+        body: 'Had coffee with friends.',
+        mood: Mood.good,
+      );
 
-    final entries = service.getAllEntries();
-    expect(entries.length, 1);
-    expect(entries.first.title, 'Good Day');
-    expect(entries.first.body, 'Had coffee with friends.');
-    expect(entries.first.mood, Mood.good);
-  });
+      final entries = service.getAllEntries();
+      expect(entries.length, 1);
+      expect(entries.first.title, 'Good Day');
+      expect(entries.first.body, 'Had coffee with friends.');
+      expect(entries.first.mood, Mood.good);
+    });
 
-  test('update entry', () {
-    final journal = service.getAllJournals().first;
-    service.addEntry(
-      journalId: journal.id,
-      title: 'Old Title',
-      body: 'Old Body',
-      mood: Mood.okay,
-    );
-    final entry = service.getAllEntries().first;
+    test('update entry', () {
+      final journal = service.getAllJournals().first;
+      service.addEntry(
+        journalId: journal.id,
+        title: 'Old Title',
+        body: 'Old Body',
+        mood: Mood.okay,
+      );
+      final entry = service.getAllEntries().first;
 
-    service.updateEntry(
-      entry.id,
-      title: 'New Title',
-      body: 'New Body',
-      mood: Mood.great,
-    );
+      service.updateEntry(
+        entry.id,
+        title: 'New Title',
+        body: 'New Body',
+        mood: Mood.great,
+      );
 
-    final updated = service.getEntryById(entry.id);
-    expect(updated?.title, 'New Title');
-    expect(updated?.body, 'New Body');
-    expect(updated?.mood, Mood.great);
-  });
+      final updated = service.getEntryById(entry.id);
+      expect(updated?.title, 'New Title');
+      expect(updated?.body, 'New Body');
+      expect(updated?.mood, Mood.great);
+    });
 
-  test('delete entry', () {
-    final journal = service.getAllJournals().first;
-    service.addEntry(
-      journalId: journal.id,
-      title: 'Temp Entry',
-      body: 'Delete me',
-      mood: Mood.low,
-    );
-    final entry = service.getAllEntries().first;
+    test('delete entry', () {
+      final journal = service.getAllJournals().first;
+      service.addEntry(
+        journalId: journal.id,
+        title: 'Temp Entry',
+        body: 'Delete me',
+        mood: Mood.low,
+      );
+      final entry = service.getAllEntries().first;
 
-    service.deleteEntry(entry.id);
+      service.deleteEntry(entry.id);
 
-    expect(service.getAllEntries().length, 0);
-    expect(service.getEntryById(entry.id), isNull);
-  });
+      expect(service.getAllEntries().length, 0);
+      expect(service.getEntryById(entry.id), isNull);
+    });
+  
+
+  
+    test('create journal with empty name throws error', () {
+      expect(() => service.createJournal(''), throwsArgumentError);
+      expect(() => service.createJournal('   '), throwsArgumentError);
+    });
+
+    test('create journal with name too long throws error', () {
+      final longName = 'a' * 101;
+      expect(() => service.createJournal(longName), throwsArgumentError);
+    });
+
+    test('update journal with empty name throws error', () {
+      final journal = service.getAllJournals().first;
+
+      expect(() => service.updateJournal(journal.id, ''), throwsArgumentError);
+    });
+
+    test('update journal with wrong id throws error', () {
+      expect(
+        () => service.updateJournal('wrong-id', 'New Name'),
+        throwsException,
+      );
+    });
+
+    test('create entry with empty title and body throws error', () {
+      final journal = service.getAllJournals().first;
+
+      expect(
+        () => service.addEntry(
+          journalId: journal.id,
+          title: '   ',
+          body: '',
+          mood: Mood.okay,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('create entry with title too long throws error', () {
+      final journal = service.getAllJournals().first;
+      final longTitle = 'a' * 1001;
+
+      expect(
+        () => service.addEntry(
+          journalId: journal.id,
+          title: longTitle,
+          body: 'Some body',
+          mood: Mood.okay,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('create entry with body too long throws error', () {
+      final journal = service.getAllJournals().first;
+      final longBody = 'a' * 10001;
+
+      expect(
+        () => service.addEntry(
+          journalId: journal.id,
+          title: 'Title',
+          body: longBody,
+          mood: Mood.okay,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('create entry with wrong journal id throws error', () {
+      expect(
+        () => service.addEntry(
+          journalId: 'wrong-id',
+          title: 'Title',
+          body: 'Body',
+          mood: Mood.good,
+        ),
+        throwsException,
+      );
+    });
+
+    test('update entry with wrong id throws error', () {
+      expect(
+        () => service.updateEntry('wrong-id', title: 'New Title'),
+        throwsException,
+      );
+    });
+
+    test('update entry with empty title and body throws error', () {
+      final journal = service.getAllJournals().first;
+      service.addEntry(
+        journalId: journal.id,
+        title: 'Title',
+        body: 'Body',
+        mood: Mood.okay,
+      );
+      final entry = service.getAllEntries().first;
+
+      expect(
+        () => service.updateEntry(entry.id, title: '', body: '   '),
+        throwsArgumentError,
+      );
+    });
+  
 }
