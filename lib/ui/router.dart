@@ -9,9 +9,9 @@ import 'package:go_router/go_router.dart';
 abstract final class Routes {
   static const home = '/';
   static const newEntry = '/entries/new';
-  static const selectMood = '/entires/new/mood';
+  static const selectMood = '/entries/new/mood';
   static String writeEntry(Mood mood) =>
-      '/entires/new/write?mood?=${mood.name}';
+      '/entries/new/write?mood=${mood.name}';
   static String entry(String id) => '/entries/$id';
   static String editEntry(String id) => '/entries/$id/edit';
 }
@@ -28,7 +28,7 @@ GoRouter createRouter(JournalingService service) => GoRouter(
       },
       routes: <RouteBase>[
         GoRoute(
-          path: '/entries/new',
+          path: 'entries/new',
           builder: (_, _) {
             return const MoodSelectPage();
           },
