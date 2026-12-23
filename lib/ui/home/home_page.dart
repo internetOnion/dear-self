@@ -20,6 +20,21 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final HomeViewModel _viewModel;
 
+  static const List<String> _months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -32,40 +47,83 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
+  String _formatDate(DateTime date) {
+    return '${date.day}/${date.month}/${date.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final monthTitle = '${_months[now.month - 1]} ${now.year}';
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
             AppTopBar(
-              title: 'Dear Self',
+              title: monthTitle,
               left: CalendarIconButton(onPressed: () {}),
             ),
+            const Divider(color: Colors.black, height: 1),
             Expanded(
               child: ListenableBuilder(
                 listenable: _viewModel,
                 builder: (context, _) {
                   final entries = _viewModel.entries;
+
+                  if (entries.isEmpty) {
+                    return const Center(
+                      child: Text(
+                        'No entries yet',
+                        style: TextStyle(fontSize: 16, color: Colors.black),
+                      ),
+                    );
+                  }
+
                   return ListView.builder(
+                    padding: const EdgeInsets.all(16),
                     itemCount: entries.length,
                     itemBuilder: (context, i) {
                       final entry = entries[i];
-                      return ListTile(
-                        leading: MoodIcon(mood: entry.mood),
-                        title: Text(
-                          entry.title,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
+                      return Card(
+                        color: Colors.white,
+                        elevation: 0,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: Colors.black, width: 1),
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
                           ),
+                          leading: MoodIcon(mood: entry.mood, size: 32),
+                          title: Text(
+                            entry.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          subtitle: Text(
+                            entry.body,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.black),
+                          ),
+                          trailing: Text(
+                            _formatDate(entry.createdAt),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.black,
+                            ),
+                          ),
+                          onTap: () => context.go(Routes.entry(entry.id)),
                         ),
-                        subtitle: Text(
-                          entry.body,
-                          style: const TextStyle(color: Colors.black),
-                        ),
-                        onTap: () => context.go(Routes.entry(entry.id)),
                       );
                     },
                   );
@@ -75,10 +133,16 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ),
-      bottomNavigationBar: BottomNavBar(
-        onStatsTap: () {},
-        onAddTap: () => context.go(Routes.newEntry),
-        onJournalsTap: () {},
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Divider(color: Colors.black, height: 1),
+          BottomNavBar(
+            onStatsTap: () {},
+            onAddTap: () => context.go(Routes.newEntry),
+            onJournalsTap: () {},
+          ),
+        ],
       ),
     );
   }
