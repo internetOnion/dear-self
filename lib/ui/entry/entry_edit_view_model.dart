@@ -1,8 +1,9 @@
 import 'package:dear_self/models/entry.dart';
 import 'package:dear_self/services/journaling_service.dart';
+import 'package:flutter/foundation.dart';
 
-class EntryEditViewModel {
-  EntryEditViewModel.create(this._journalingService, this.mood)
+class EntryEditViewModel extends ChangeNotifier {
+  EntryEditViewModel.create(this._journalingService, this._mood)
     : _entry = null,
       createdAt = DateTime.now();
 
@@ -11,18 +12,25 @@ class EntryEditViewModel {
 
   EntryEditViewModel._edit(this._journalingService, Entry entry)
     : _entry = entry,
-      mood = entry.mood,
+      _mood = entry.mood,
       createdAt = entry.createdAt;
 
   final JournalingService _journalingService;
 
   final Entry? _entry;
-  final Mood mood;
   final DateTime createdAt;
+
+  Mood _mood;
+  Mood get mood => _mood;
 
   bool get isCreating => _entry == null;
   String get initialTitle => _entry?.title ?? '';
   String get initialBody => _entry?.body ?? '';
+
+  void changeMood(Mood mood) {
+    _mood = mood;
+    notifyListeners();
+  }
 
   String? save({required String title, required String body}) {
     try {
@@ -31,6 +39,7 @@ class EntryEditViewModel {
           _entry.id,
           title: title.trim(),
           body: body,
+          mood: mood,
         );
       } else {
         _journalingService.createEntry(

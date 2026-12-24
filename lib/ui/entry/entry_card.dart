@@ -8,11 +8,14 @@ class EntryCard extends StatelessWidget {
     required this.date,
     required this.mood,
     required this.children,
+    this.onMoodTap,
   });
 
   final DateTime date;
   final Mood mood;
   final List<Widget> children;
+
+  final VoidCallback? onMoodTap;
 
   @override
   Widget build(BuildContext context) {
@@ -38,12 +41,47 @@ class EntryCard extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 24),
-                child: MoodIcon(mood: mood, size: 96),
+                child: _EntryMood(mood: mood, onTap: onMoodTap),
               ),
               const Spacer(),
             ],
           ),
           ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _EntryMood extends StatelessWidget {
+  const _EntryMood({required this.mood, required this.onTap});
+
+  final Mood mood;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = MoodIcon(mood: mood, size: 96);
+    if (onTap == null) return icon;
+
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return InkWell(
+      onTap: onTap,
+      customBorder: const CircleBorder(),
+      child: Stack(
+        children: [
+          icon,
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: CircleAvatar(
+              radius: 14,
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+              child: const Icon(Icons.edit, size: 16),
+            ),
+          ),
         ],
       ),
     );

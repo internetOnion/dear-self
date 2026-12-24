@@ -2,6 +2,7 @@ import 'package:dear_self/models/entry.dart';
 import 'package:dear_self/services/journaling_service.dart';
 import 'package:dear_self/ui/entry/entry_card.dart';
 import 'package:dear_self/ui/entry/entry_edit_view_model.dart';
+import 'package:dear_self/ui/entry/mood/mood_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -46,10 +47,18 @@ class _EntryEditPageState extends State<EntryEditPage> {
   void dispose() {
     _title.dispose();
     _body.dispose();
+    _viewModel.dispose();
     super.dispose();
   }
 
   bool get _hasTitle => _title.text.trim().isNotEmpty;
+
+  Future<void> _changeMood() async {
+    final mood = await showMoodPicker(context, selected: _viewModel.mood);
+
+    if (mood == null || !mounted) return;
+    _viewModel.changeMood(mood);
+  }
 
   void _save() {
     final error = _viewModel.save(title: _title.text, body: _body.text);
@@ -68,6 +77,7 @@ class _EntryEditPageState extends State<EntryEditPage> {
     return EntryCard(
       date: _viewModel.createdAt,
       mood: _viewModel.mood,
+      onMoodTap: _viewModel.isCreating ? null : _changeMood,
       children: [
         TextField(
           controller: _title,
@@ -114,7 +124,10 @@ class _EntryEditPageState extends State<EntryEditPage> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: _buildCard(context),
+          child: ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) => _buildCard(context),
+          ),
         ),
       ),
     );
