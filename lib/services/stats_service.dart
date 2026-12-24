@@ -53,12 +53,15 @@ class StatsService {
   }
 
   int _countWords(String text) {
-    final trimmed = text.trim();
-    if (trimmed.isEmpty) {
-      return 0;
-    }
+    final cleaned = text.replaceAll('\n', ' ');
+    final parts = cleaned.split(' ');
 
-    final words = trimmed.split(' ');
-    return words.length;
+    int count = 0;
+    for (final word in parts) {
+      if (word.isNotEmpty) {
+        count++;
+      }
+    }
+    return count;
   }
 }

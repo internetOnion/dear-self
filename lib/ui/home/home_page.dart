@@ -116,7 +116,7 @@ class _HomePageState extends State<HomePage> {
           ),
           body: body,
           bottomNavigationBar: BottomNavBar(
-            onStatsTap: () {},
+            onStatsTap: () => context.go(Routes.stats),
             onAddTap: () => context.go(Routes.newEntry),
             onJournalsTap: () => context.go(Routes.journals),
           ),

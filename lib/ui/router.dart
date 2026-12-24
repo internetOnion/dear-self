@@ -6,10 +6,12 @@ import 'package:dear_self/ui/entry/mood/mood_select_page.dart';
 import 'package:dear_self/ui/home/home_page.dart';
 import 'package:dear_self/ui/journals/journal_edit_page.dart';
 import 'package:dear_self/ui/journals/journal_page.dart';
+import 'package:dear_self/ui/stats/stats_page.dart';
 import 'package:go_router/go_router.dart';
 
 abstract final class Routes {
   static const home = '/';
+  static const stats = '/stats';
   static const journals = '/journals';
   static const newJournal = '/journals/new';
   static String editJournal(String id) => '/journals/$id/edit';
@@ -30,6 +32,12 @@ GoRouter createRouter(JournalingService service) => GoRouter(
         return HomePage(service: service);
       },
       routes: <RouteBase>[
+        GoRoute(
+          path: 'stats',
+          builder: (_, _) {
+            return StatsPage(service: service);
+          },
+        ),
         GoRoute(
           path: 'journals',
           builder: (_, _) {

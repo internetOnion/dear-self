@@ -68,4 +68,17 @@ void main() {
     expect(thisMonth.totalWords, 3);
     expect(oldMonth.totalEntries, 0);
   });
+
+  test('word count handles multiple spaces and new lines', () {
+    journalingService.createEntry(
+      journalId: journalId,
+      title: 'Hello   world',
+      body: 'Line one\nLine  two',
+      mood: Mood.good,
+    );
+
+    final stats = statsService.getStatsForJournal(journalId);
+
+    expect(stats.totalWords, 6);
+  });
 }
