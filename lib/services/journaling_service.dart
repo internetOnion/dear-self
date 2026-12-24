@@ -9,7 +9,22 @@ class JournalingService extends ChangeNotifier {
   final int _maxEntryTitleLength = 1000;
   final int _maxEntryBodyLength = 10000;
 
-  JournalingService() : _journals = [Journal('Journal')];
+  late String _currentJournalId;
+
+  JournalingService() : _journals = [Journal('Your Journal')] {
+    _currentJournalId = _journals.first.id;
+  }
+
+  Journal get currentJournal => getJournalById(_currentJournalId)!;
+
+  void switchJournal(String id) {
+    if (getJournalById(id) == null) {
+      throw Exception("Journal doesn't exist");
+    }
+
+    _currentJournalId = id;
+    notifyListeners();
+  }
 
   List<Journal> getAllJournals() => List.of(_journals);
 
@@ -54,8 +69,16 @@ class JournalingService extends ChangeNotifier {
   }
 
   void deleteJournal(String id) {
+    if (getJournalById(id) == null) return;
+    if (_journals.length == 1) {
+      throw StateError('Cannot delete the only journal');
+    }
+
     _entries.removeWhere((e) => e.journalId == id);
     _journals.removeWhere((j) => j.id == id);
+    if (_currentJournalId == id) {
+      _currentJournalId = _journals.first.id;
+    }
     notifyListeners();
   }
 
@@ -112,18 +135,14 @@ class JournalingService extends ChangeNotifier {
   }
 
   void _validateEntry(String title, String body) {
-    _validateEntryContent(title, body);
     _validateEntryTitle(title);
     _validateEntryBody(body);
   }
 
-  void _validateEntryContent(String title, String body) {
-    if (body.trim().isEmpty && title.trim().isEmpty) {
-      throw ArgumentError('Entry must have a title or a body');
-    }
-  }
-
   void _validateEntryTitle(String title) {
+    if (title.trim().isEmpty) {
+      throw ArgumentError('Entry title cannot be empty');
+    }
     if (title.length > _maxEntryTitleLength) {
       throw ArgumentError(
         'title cannot exceed $_maxEntryTitleLength characters',

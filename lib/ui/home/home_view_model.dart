@@ -14,16 +14,21 @@ class HomeViewModel extends ChangeNotifier {
 
   DateTime get selectedMonth => _selectedMonth;
 
+  String get journalName => _journalingService.currentJournal.name;
+
+  List<Entry> get _journalEntries => _journalingService.getEntriesByJournalId(
+    _journalingService.currentJournal.id,
+  );
+
   bool get isCurrentMonth {
     final now = DateTime.now();
     return _selectedMonth.year == now.year && _selectedMonth.month == now.month;
   }
 
   List<Entry> get entries {
-    final allEntries = _journalingService.getAllEntries();
     final List<Entry> filtered = [];
 
-    for (final entry in allEntries) {
+    for (final entry in _journalEntries) {
       if (entry.createdAt.year == _selectedMonth.year &&
           entry.createdAt.month == _selectedMonth.month) {
         filtered.add(entry);
@@ -38,7 +43,7 @@ class HomeViewModel extends ChangeNotifier {
     final now = DateTime.now();
     DateTime start = DateTime(now.year, 1);
 
-    for (final entry in _journalingService.getAllEntries()) {
+    for (final entry in _journalEntries) {
       final entryMonth = DateTime(entry.createdAt.year, entry.createdAt.month);
       if (entryMonth.isBefore(start)) {
         start = entryMonth;
