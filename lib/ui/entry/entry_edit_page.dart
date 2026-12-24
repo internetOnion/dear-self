@@ -49,7 +49,7 @@ class _EntryEditPageState extends State<EntryEditPage> {
     super.dispose();
   }
 
-  bool get _isEmpty => _title.text.trim().isEmpty && _body.text.trim().isEmpty;
+  bool get _hasTitle => _title.text.trim().isNotEmpty;
 
   void _save() {
     final error = _viewModel.save(title: _title.text, body: _body.text);
@@ -71,6 +71,7 @@ class _EntryEditPageState extends State<EntryEditPage> {
       children: [
         TextField(
           controller: _title,
+          autofocus: _viewModel.isCreating,
           textAlign: TextAlign.center,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.next,
@@ -82,7 +83,6 @@ class _EntryEditPageState extends State<EntryEditPage> {
         ),
         TextField(
           controller: _body,
-          autofocus: _viewModel.isCreating,
           minLines: 5,
           maxLines: null,
           textCapitalization: TextCapitalization.sentences,
@@ -103,10 +103,10 @@ class _EntryEditPageState extends State<EntryEditPage> {
         leading: const CloseButton(),
         actions: [
           ListenableBuilder(
-            listenable: Listenable.merge([_title, _body]),
+            listenable: _title,
             builder: (context, _) => IconButton(
               icon: const Icon(Icons.check),
-              onPressed: _isEmpty ? null : _save,
+              onPressed: _hasTitle ? _save : null,
             ),
           ),
         ],

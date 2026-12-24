@@ -4,10 +4,15 @@ import 'package:dear_self/ui/entry/entry_edit_page.dart';
 import 'package:dear_self/ui/entry/entry_preview_page.dart';
 import 'package:dear_self/ui/entry/mood/mood_select_page.dart';
 import 'package:dear_self/ui/home/home_page.dart';
+import 'package:dear_self/ui/journals/journal_edit_page.dart';
+import 'package:dear_self/ui/journals/journal_page.dart';
 import 'package:go_router/go_router.dart';
 
 abstract final class Routes {
   static const home = '/';
+  static const journals = '/journals';
+  static const newJournal = '/journals/new';
+  static String editJournal(String id) => '/journals/$id/edit';
   static const newEntry = '/entries/new';
   static String writeEntry(Mood mood) => '/entries/new/write?mood=${mood.name}';
   static String entry(String id) => '/entries/$id';
@@ -25,6 +30,30 @@ GoRouter createRouter(JournalingService service) => GoRouter(
         return HomePage(service: service);
       },
       routes: <RouteBase>[
+        GoRoute(
+          path: 'journals',
+          builder: (_, _) {
+            return JournalPage(service: service);
+          },
+          routes: <RouteBase>[
+            GoRoute(
+              path: 'new',
+              builder: (_, _) => JournalEditPage.create(service: service),
+            ),
+            GoRoute(
+              path: ':journalId/edit',
+              redirect: (_, state) =>
+                  service.getJournalById(state.pathParameters['journalId']!) ==
+                      null
+                  ? Routes.journals
+                  : null,
+              builder: (_, state) => JournalEditPage.edit(
+                service: service,
+                journalId: state.pathParameters['journalId']!,
+              ),
+            ),
+          ],
+        ),
         GoRoute(
           path: 'entries/new',
           builder: (_, _) {

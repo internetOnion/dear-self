@@ -36,6 +36,7 @@ class BottomNavBar extends StatelessWidget {
           ),
           IconButton(
             onPressed: onJournalsTap,
+            tooltip: 'Journals',
             icon: const Icon(Icons.book, color: Colors.black, size: 28),
           ),
         ],

@@ -34,7 +34,7 @@ class EntryEditViewModel {
         );
       } else {
         _journalingService.createEntry(
-          journalId: _journalingService.getAllJournals().first.id,
+          journalId: _journalingService.currentJournal.id,
           title: title.trim(),
           body: body,
           mood: mood,

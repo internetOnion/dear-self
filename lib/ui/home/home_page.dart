@@ -60,21 +60,24 @@ class _HomePageState extends State<HomePage> {
         if (entries.isEmpty) {
           body = Center(child: Text('No entries in $monthTitle'));
         } else {
-          body = ListView.builder(
-            itemCount: entries.length,
-            itemBuilder: (context, i) {
-              final entry = entries[i];
-              return Card(
-                color: Colors.white,
-                child: ListTile(
-                  leading: MoodIcon(mood: entry.mood),
-                  title: Text(entry.title),
-                  subtitle: Text(entry.body),
-                  trailing: Text(Date.shortDate(entry.createdAt)),
-                  onTap: () => context.go(Routes.entry(entry.id)),
-                ),
-              );
-            },
+          body = Padding(
+            padding: const EdgeInsets.all(20),
+            child: ListView.builder(
+              itemCount: entries.length,
+              itemBuilder: (context, i) {
+                final entry = entries[i];
+                return Card(
+                  color: Colors.white,
+                  child: ListTile(
+                    leading: MoodIcon(mood: entry.mood),
+                    title: Text(entry.title),
+                    subtitle: Text(entry.body),
+                    trailing: Text(Date.shortDate(entry.createdAt)),
+                    onTap: () => context.go(Routes.entry(entry.id)),
+                  ),
+                );
+              },
+            ),
           );
         }
 
@@ -86,26 +89,36 @@ class _HomePageState extends State<HomePage> {
             centerTitle: true,
             leading: IconButton(
               onPressed: _openMonthPicker,
-              tooltip: 'Choose month',
               icon: const Icon(Icons.calendar_today),
             ),
-            title: Text(monthTitle),
+            title: FittedBox(fit: BoxFit.scaleDown, child: Text(monthTitle)),
             actions: [
               if (!_viewModel.isCurrentMonth)
                 TextButton(
                   onPressed: _viewModel.goToCurrentMonth,
                   child: const Text(
-                    'Today',
+                    'Go to Today',
                     style: TextStyle(color: Colors.black),
                   ),
                 ),
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 80),
+                  child: Text(
+                    _viewModel.journalName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
             ],
           ),
           body: body,
           bottomNavigationBar: BottomNavBar(
             onStatsTap: () {},
             onAddTap: () => context.go(Routes.newEntry),
-            onJournalsTap: () {},
+            onJournalsTap: () => context.go(Routes.journals),
           ),
         );
       },

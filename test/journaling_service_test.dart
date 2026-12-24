@@ -115,14 +115,14 @@ void main() {
     );
   });
 
-  test('create entry with empty title and body throws error', () {
+  test('create entry with empty title throws error', () {
     final journal = service.getAllJournals().first;
 
     expect(
       () => service.createEntry(
         journalId: journal.id,
         title: '   ',
-        body: '',
+        body: 'Body',
         mood: Mood.okay,
       ),
       throwsArgumentError,
@@ -178,7 +178,19 @@ void main() {
     );
   });
 
-  test('update entry with empty title and body throws error', () {
+  test('create entry with empty body', () {
+    final journal = service.getAllJournals().first;
+    service.createEntry(
+      journalId: journal.id,
+      title: 'Title',
+      body: '',
+      mood: Mood.okay,
+    );
+
+    expect(service.getAllEntries().single.body, isEmpty);
+  });
+
+  test('update entry with empty title throws error', () {
     final journal = service.getAllJournals().first;
     service.createEntry(
       journalId: journal.id,
@@ -189,8 +201,49 @@ void main() {
     final entry = service.getAllEntries().first;
 
     expect(
-      () => service.updateEntry(entry.id, title: '', body: '   '),
+      () => service.updateEntry(entry.id, title: '   '),
       throwsArgumentError,
     );
+  });
+
+  test('switch journal', () {
+    expect(service.currentJournal.id, service.getAllJournals().first.id);
+
+    service.createJournal('Work');
+    final work = service.getAllJournals().last;
+    service.switchJournal(work.id);
+
+    expect(service.currentJournal.id, work.id);
+  });
+
+  test('switch to journal with wrong id throws error', () {
+    expect(() => service.switchJournal('wrong-id'), throwsException);
+  });
+
+  test('delete current journal switches to a remaining one', () {
+    service.createJournal('Work');
+    final [first, work] = service.getAllJournals();
+    service.switchJournal(work.id);
+
+    service.deleteJournal(work.id);
+
+    expect(service.currentJournal.id, first.id);
+  });
+
+  test('delete another journal keeps the current one', () {
+    service.createJournal('Work');
+    final [first, work] = service.getAllJournals();
+    service.switchJournal(work.id);
+
+    service.deleteJournal(first.id);
+
+    expect(service.currentJournal.id, work.id);
+  });
+
+  test('delete the only journal throws error', () {
+    final journal = service.getAllJournals().single;
+
+    expect(() => service.deleteJournal(journal.id), throwsStateError);
+    expect(service.getAllJournals().length, 1);
   });
 }

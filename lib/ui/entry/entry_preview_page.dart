@@ -2,6 +2,7 @@ import 'package:dear_self/services/journaling_service.dart';
 import 'package:dear_self/ui/entry/entry_card.dart';
 import 'package:dear_self/ui/entry/entry_preview_view_model.dart';
 import 'package:dear_self/ui/router.dart';
+import 'package:dear_self/ui/widgets/confirm_delete_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -46,28 +47,13 @@ class _EntryPreviewPageState extends State<EntryPreviewPage> {
   }
 
   Future<void> _confirmDelete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete this entry?'),
-        content: const Text("This can't be undone."),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: 'Delete this entry?',
+      message: "This can't be undone.",
     );
 
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     _viewModel.delete();
     context.go(Routes.home);
   }
@@ -81,12 +67,11 @@ class _EntryPreviewPageState extends State<EntryPreviewPage> {
       mood: entry.mood,
       children: [
         const SizedBox(height: 12),
-        if (entry.title.isNotEmpty)
-          Text(
-            entry.title,
-            textAlign: TextAlign.center,
-            style: textTheme.titleLarge,
-          ),
+        Text(
+          entry.title,
+          textAlign: TextAlign.center,
+          style: textTheme.titleLarge,
+        ),
         if (entry.body.isNotEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
