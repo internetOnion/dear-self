@@ -1,3 +1,4 @@
+import 'package:dear_self/ui/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,6 +9,6 @@ class JournalApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(routerConfig: router);
+    return MaterialApp.router(theme: appTheme, routerConfig: router);
   }
 }

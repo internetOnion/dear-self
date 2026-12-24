@@ -26,7 +26,13 @@ class BottomNavBar extends StatelessWidget {
           ),
           IconButton(
             onPressed: onAddTap,
-            icon: const Icon(Icons.add_circle, color: Colors.black, size: 42),
+            tooltip: 'New entry',
+            icon: Image.asset(
+              'assets/icons/add_entry.png',
+              width: 56,
+              height: 56,
+              excludeFromSemantics: true,
+            ),
           ),
           IconButton(
             onPressed: onJournalsTap,
