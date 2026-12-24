@@ -1,6 +1,6 @@
 import 'package:dear_self/utils/id.dart';
 
-enum Mood { awful, low, okay, good, great }
+enum Mood { great, good, okay, low, awful }
 
 class Entry {
   final String id;

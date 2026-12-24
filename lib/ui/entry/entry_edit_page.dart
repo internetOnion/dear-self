@@ -11,7 +11,10 @@ class EntryEditPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Entry Edit Page')),
+      appBar: AppBar(
+        leading: const CloseButton(),
+        title: const Text('Entry Edit Page'),
+      ),
       body: Center(child: Text('edit')),
     );
   }
