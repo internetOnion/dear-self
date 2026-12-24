@@ -9,38 +9,7 @@ class JournalingService extends ChangeNotifier {
   final int _maxEntryTitleLength = 1000;
   final int _maxEntryBodyLength = 10000;
 
-  JournalingService() : _journals = [Journal('Journal')] {
-    const samples = [
-      ('Slow start', 'Woke up late and skipped breakfast.', Mood.low),
-      (
-        'Morning walk',
-        'The air was cool and the streets were quiet.',
-        Mood.good,
-      ),
-      ('Deadline day', 'Too much to do and not enough hours.', Mood.awful),
-      ('Coffee with a friend', 'We talked for two hours.', Mood.great),
-      ('Just a Tuesday', 'Nothing much happened, which was fine.', Mood.okay),
-      ('Rainy evening', 'Stayed in and read a few chapters.', Mood.good),
-      ('Poor sleep', 'Kept waking up. Foggy all day.', Mood.low),
-      (
-        'Finished it',
-        'Finally shipped the thing I kept putting off.',
-        Mood.great,
-      ),
-      ('Cooking again', 'Tried a new recipe. Needs more salt.', Mood.okay),
-      ('Grateful', 'A quiet dinner at home with family.', Mood.good),
-    ];
-    _entries.addAll([
-      for (final (title, body, mood) in samples)
-        Entry(
-          journalId: _journals.first.id,
-          title: title,
-          body: body,
-          mood: mood,
-          createdAt: DateTime.now(),
-        ),
-    ]);
-  }
+  JournalingService() : _journals = [Journal('Journal')];
 
   List<Journal> getAllJournals() => List.of(_journals);
 

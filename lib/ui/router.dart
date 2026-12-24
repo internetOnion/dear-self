@@ -35,17 +35,26 @@ GoRouter createRouter(JournalingService service) => GoRouter(
           path: '/entries/new/write',
           redirect: (_, state) =>
               _moodFrom(state) == null ? Routes.newEntry : null,
-          builder: (_, state) => EntryEditPage.create(mood: _moodFrom(state)!),
+          builder: (_, state) =>
+              EntryEditPage.create(service: service, mood: _moodFrom(state)!),
         ),
         GoRoute(
           path: 'entries/:entryId',
-          builder: (_, state) =>
-              EntryPreviewPage(entryId: state.pathParameters['entryId']!),
+          redirect: (_, state) =>
+              service.getEntryById(state.pathParameters['entryId']!) == null
+              ? Routes.home
+              : null,
+          builder: (_, state) => EntryPreviewPage(
+            service: service,
+            entryId: state.pathParameters['entryId']!,
+          ),
           routes: <RouteBase>[
             GoRoute(
               path: 'edit',
-              builder: (_, state) =>
-                  EntryEditPage.edit(entryId: state.pathParameters['entryId']!),
+              builder: (_, state) => EntryEditPage.edit(
+                service: service,
+                entryId: state.pathParameters['entryId']!,
+              ),
             ),
           ],
         ),
