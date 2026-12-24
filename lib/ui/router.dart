@@ -26,7 +26,7 @@ GoRouter createRouter(JournalingService service) => GoRouter(
       },
       routes: <RouteBase>[
         GoRoute(
-          path: '/entries/new',
+          path: 'entries/new',
           builder: (_, _) {
             return const MoodSelectPage();
           },

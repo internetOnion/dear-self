@@ -1,6 +1,11 @@
 import 'package:dear_self/services/journaling_service.dart';
 import 'package:dear_self/ui/home/home_view_model.dart';
+import 'package:dear_self/ui/home/month_picker_page.dart';
 import 'package:dear_self/ui/router.dart';
+import 'package:dear_self/ui/widgets/bottom_nav_bar.dart';
+import 'package:dear_self/ui/widgets/calendar_icon_button.dart';
+import 'package:dear_self/ui/widgets/mood_icon.dart';
+import 'package:dear_self/utils/date.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,26 +28,84 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openMonthPicker() async {
+    final picked = await Navigator.push<DateTime>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MonthPickerPage(
+          months: _viewModel.availableMonths,
+          selectedMonth: _viewModel.selectedMonth,
+        ),
+      ),
+    );
+
+    if (picked != null) {
+      _viewModel.selectMonth(picked);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Dear Self')),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) {
-          final entries = _viewModel.entries;
-          return ListView.builder(
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) {
+        final monthTitle = Date.monthYear(_viewModel.selectedMonth);
+        final entries = _viewModel.entries;
+
+        Widget body;
+        if (entries.isEmpty) {
+          body = Center(child: Text('No entries in $monthTitle'));
+        } else {
+          body = ListView.builder(
             itemCount: entries.length,
-            itemBuilder: (context, i) => ListTile(
-              title: Text(entries[i].title),
-              onTap: () => context.go(Routes.entry(entries[i].id)),
-            ),
+            itemBuilder: (context, i) {
+              final entry = entries[i];
+              return Card(
+                color: Colors.white,
+                child: ListTile(
+                  leading: MoodIcon(mood: entry.mood),
+                  title: Text(entry.title),
+                  subtitle: Text(entry.body),
+                  trailing: Text(Date.shortDate(entry.createdAt)),
+                  onTap: () => context.go(Routes.entry(entry.id)),
+                ),
+              );
+            },
           );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.go(Routes.newEntry),
-        child: const Icon(Icons.add),
-      ),
+        }
+
+        return Scaffold(
+          backgroundColor: Colors.white,
+          appBar: AppBar(
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            centerTitle: true,
+            leading: CalendarIconButton(onPressed: _openMonthPicker),
+            title: Text(monthTitle),
+            actions: [
+              if (!_viewModel.isCurrentMonth)
+                TextButton(
+                  onPressed: _viewModel.goToCurrentMonth,
+                  child: const Text(
+                    'Today',
+                    style: TextStyle(color: Colors.black),
+                  ),
+                ),
+            ],
+          ),
+          body: body,
+          bottomNavigationBar: BottomNavBar(
+            onStatsTap: () {},
+            onAddTap: () => context.go(Routes.newEntry),
+            onJournalsTap: () {},
+          ),
+        );
+      },
     );
   }
 }
