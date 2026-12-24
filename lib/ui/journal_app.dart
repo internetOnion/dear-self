@@ -9,6 +9,6 @@ class JournalApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(theme: appTheme, routerConfig: router);
+    return MaterialApp.router(debugShowCheckedModeBanner: false, theme: appTheme, routerConfig: router);
   }
 }
