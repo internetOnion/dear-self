@@ -1,10 +1,6 @@
 import 'package:dear_self/models/entry.dart';
+import 'package:dear_self/ui/widgets/mood_icon.dart';
 import 'package:flutter/material.dart';
-
-extension MoodDisplay on Mood {
-  String get assetPath => 'assets/moods/$name.png';
-  String get label => '${name[0].toUpperCase()}${name.substring(1)}';
-}
 
 class MoodCard extends StatelessWidget {
   const MoodCard({
@@ -32,11 +28,9 @@ class MoodCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 4,
             children: [
-              Image.asset(
-                mood.assetPath,
-                width: size,
-                height: size,
-                excludeFromSemantics: true,
+              // The label below already names the mood for screen readers.
+              ExcludeSemantics(
+                child: MoodIcon(mood: mood, size: size),
               ),
               Text(mood.label),
             ],

@@ -1,5 +1,5 @@
 import 'package:dear_self/models/entry.dart';
-import 'package:dear_self/ui/entry/mood/mood_card.dart';
+import 'package:dear_self/ui/widgets/mood_icon.dart';
 import 'package:flutter/material.dart';
 
 class EntryCard extends StatelessWidget {
@@ -38,12 +38,7 @@ class EntryCard extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 24),
-                child: Image.asset(
-                  mood.assetPath,
-                  width: 96,
-                  height: 96,
-                  semanticLabel: mood.label,
-                ),
+                child: MoodIcon(mood: mood, size: 96),
               ),
               const Spacer(),
             ],

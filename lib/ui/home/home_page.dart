@@ -3,7 +3,6 @@ import 'package:dear_self/ui/home/home_view_model.dart';
 import 'package:dear_self/ui/home/month_picker_page.dart';
 import 'package:dear_self/ui/router.dart';
 import 'package:dear_self/ui/widgets/bottom_nav_bar.dart';
-import 'package:dear_self/ui/widgets/calendar_icon_button.dart';
 import 'package:dear_self/ui/widgets/mood_icon.dart';
 import 'package:dear_self/utils/date.dart';
 import 'package:flutter/material.dart';
@@ -85,7 +84,11 @@ class _HomePageState extends State<HomePage> {
             backgroundColor: Colors.white,
             foregroundColor: Colors.black,
             centerTitle: true,
-            leading: CalendarIconButton(onPressed: _openMonthPicker),
+            leading: IconButton(
+              onPressed: _openMonthPicker,
+              tooltip: 'Choose month',
+              icon: const Icon(Icons.calendar_today),
+            ),
             title: Text(monthTitle),
             actions: [
               if (!_viewModel.isCurrentMonth)
