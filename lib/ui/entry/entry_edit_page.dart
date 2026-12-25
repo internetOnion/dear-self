@@ -1,7 +1,6 @@
 import 'package:dear_self/models/entry.dart';
 import 'package:dear_self/services/journaling_service.dart';
 import 'package:dear_self/ui/entry/entry_card.dart';
-import 'package:dear_self/ui/entry/entry_edit_view_model.dart';
 import 'package:dear_self/ui/entry/mood/mood_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -28,7 +27,9 @@ class EntryEditPage extends StatefulWidget {
 }
 
 class _EntryEditPageState extends State<EntryEditPage> {
-  late final EntryEditViewModel _viewModel;
+  late final Entry? _entry;
+  late final DateTime _createdAt;
+  late Mood _mood;
   late final TextEditingController _title;
   late final TextEditingController _body;
 
@@ -36,52 +37,75 @@ class _EntryEditPageState extends State<EntryEditPage> {
   void initState() {
     super.initState();
     final entryId = widget.entryId;
-    _viewModel = entryId == null
-        ? EntryEditViewModel.create(widget.service, widget.mood!)
-        : EntryEditViewModel.edit(widget.service, entryId);
-    _title = TextEditingController(text: _viewModel.initialTitle);
-    _body = TextEditingController(text: _viewModel.initialBody);
+    final entry = entryId == null
+        ? null
+        : widget.service.getEntryById(entryId)!;
+    _entry = entry;
+    _createdAt = entry?.createdAt ?? DateTime.now();
+    _mood = entry?.mood ?? widget.mood!;
+    _title = TextEditingController(text: entry?.title);
+    _body = TextEditingController(text: entry?.body);
   }
 
   @override
   void dispose() {
     _title.dispose();
     _body.dispose();
-    _viewModel.dispose();
     super.dispose();
   }
 
+  bool get _isCreating => _entry == null;
   bool get _hasTitle => _title.text.trim().isNotEmpty;
 
   Future<void> _changeMood() async {
-    final mood = await showMoodPicker(context, selected: _viewModel.mood);
+    final mood = await showMoodPicker(context, selected: _mood);
 
     if (mood == null || !mounted) return;
-    _viewModel.changeMood(mood);
+    setState(() => _mood = mood);
   }
 
   void _save() {
-    final error = _viewModel.save(title: _title.text, body: _body.text);
+    final entry = _entry;
+    final title = _title.text.trim();
+    final body = _body.text;
 
-    if (error == null) {
-      context.pop();
-    } else {
+    try {
+      if (entry != null) {
+        widget.service.updateEntry(
+          entry.id,
+          title: title,
+          body: body,
+          mood: _mood,
+        );
+      } else {
+        widget.service.createEntry(
+          journalId: widget.service.currentJournal.id,
+          title: title,
+          body: body,
+          mood: _mood,
+        );
+      }
+    } on ArgumentError catch (e) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+          .showSnackBar(SnackBar(content: Text('${e.message}')));
+      return;
     }
+
+    context.pop();
   }
 
   Widget _buildCard(BuildContext context) {
     final theme = Theme.of(context);
 
     return EntryCard(
-      date: _viewModel.createdAt,
-      mood: _viewModel.mood,
-      onMoodTap: _viewModel.isCreating ? null : _changeMood,
+      date: _createdAt,
+      mood: _mood,
+      onMoodTap: _isCreating ? null : _changeMood,
       children: [
         TextField(
           controller: _title,
-          autofocus: _viewModel.isCreating,
+          autofocus: _isCreating,
+          onChanged: (_) => setState(() {}),
           textAlign: TextAlign.center,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.next,
@@ -112,22 +136,16 @@ class _EntryEditPageState extends State<EntryEditPage> {
       appBar: AppBar(
         leading: const CloseButton(),
         actions: [
-          ListenableBuilder(
-            listenable: _title,
-            builder: (context, _) => IconButton(
-              icon: const Icon(Icons.check),
-              onPressed: _hasTitle ? _save : null,
-            ),
+          IconButton(
+            icon: const Icon(Icons.check),
+            onPressed: _hasTitle ? _save : null,
           ),
         ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: ListenableBuilder(
-            listenable: _viewModel,
-            builder: (context, _) => _buildCard(context),
-          ),
+          child: _buildCard(context),
         ),
       ),
     );

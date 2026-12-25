@@ -1,6 +1,6 @@
+import 'package:dear_self/models/entry.dart';
 import 'package:dear_self/services/journaling_service.dart';
 import 'package:dear_self/ui/entry/entry_card.dart';
-import 'package:dear_self/ui/entry/entry_preview_view_model.dart';
 import 'package:dear_self/ui/router.dart';
 import 'package:dear_self/ui/widgets/confirm_delete_dialog.dart';
 import 'package:flutter/material.dart';
@@ -23,24 +23,26 @@ class EntryPreviewPage extends StatefulWidget {
 }
 
 class _EntryPreviewPageState extends State<EntryPreviewPage> {
-  late final EntryPreviewViewModel _viewModel;
+  late Entry _entry;
 
   @override
   void initState() {
     super.initState();
-    _viewModel = EntryPreviewViewModel(widget.service, widget.entryId);
+    _entry = widget.service.getEntryById(widget.entryId)!;
   }
 
-  @override
-  void dispose() {
-    _viewModel.dispose();
-    super.dispose();
+  Future<void> _edit() async {
+    await context.push(Routes.editEntry(widget.entryId));
+    if (!mounted) return;
+    setState(() {
+      _entry = widget.service.getEntryById(widget.entryId)!;
+    });
   }
 
   void _onMenuSelected(_MenuAction action) {
     switch (action) {
       case _MenuAction.edit:
-        context.go(Routes.editEntry(widget.entryId));
+        _edit();
       case _MenuAction.delete:
         _confirmDelete();
     }
@@ -54,28 +56,27 @@ class _EntryPreviewPageState extends State<EntryPreviewPage> {
     );
 
     if (!confirmed || !mounted) return;
-    _viewModel.delete();
-    context.go(Routes.home);
+    widget.service.deleteEntry(widget.entryId);
+    context.pop();
   }
 
   Widget _buildCard(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final entry = _viewModel.entry;
 
     return EntryCard(
-      date: entry.createdAt,
-      mood: entry.mood,
+      date: _entry.createdAt,
+      mood: _entry.mood,
       children: [
         const SizedBox(height: 12),
         Text(
-          entry.title,
+          _entry.title,
           textAlign: TextAlign.center,
           style: textTheme.titleLarge,
         ),
-        if (entry.body.isNotEmpty)
+        if (_entry.body.isNotEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text(entry.body, style: textTheme.bodyLarge),
+            child: Text(_entry.body, style: textTheme.bodyLarge),
           ),
       ],
     );
@@ -115,10 +116,7 @@ class _EntryPreviewPageState extends State<EntryPreviewPage> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: ListenableBuilder(
-            listenable: _viewModel,
-            builder: (context, _) => _buildCard(context),
-          ),
+          child: _buildCard(context),
         ),
       ),
     );
