@@ -1,8 +1,7 @@
 import 'package:dear_self/models/entry.dart';
 import 'package:dear_self/models/journal.dart';
-import 'package:flutter/foundation.dart';
 
-class JournalingService extends ChangeNotifier {
+class JournalingService {
   final List<Journal> _journals;
   final List<Entry> _entries = [];
   final int _maxJournalNameLength = 100;
@@ -23,7 +22,6 @@ class JournalingService extends ChangeNotifier {
     }
 
     _currentJournalId = id;
-    notifyListeners();
   }
 
   List<Journal> getAllJournals() => List.of(_journals);
@@ -46,7 +44,6 @@ class JournalingService extends ChangeNotifier {
 
     Journal newJournal = Journal(trimName);
     _journals.add(newJournal);
-    notifyListeners();
   }
 
   void updateJournal(String id, String name) {
@@ -65,7 +62,6 @@ class JournalingService extends ChangeNotifier {
     }
 
     _journals[index] = _journals[index].copyWith(name: trimName);
-    notifyListeners();
   }
 
   void deleteJournal(String id) {
@@ -79,7 +75,6 @@ class JournalingService extends ChangeNotifier {
     if (_currentJournalId == id) {
       _currentJournalId = _journals.first.id;
     }
-    notifyListeners();
   }
 
   List<Entry> getAllEntries() => List.of(_entries);
@@ -108,7 +103,6 @@ class JournalingService extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
     _entries.add(newEntry);
-    notifyListeners();
 
     return newEntry;
   }
@@ -126,12 +120,10 @@ class JournalingService extends ChangeNotifier {
     );
     _validateEntry(updatedEntry.title, updatedEntry.body);
     _entries[index] = updatedEntry;
-    notifyListeners();
   }
 
   void deleteEntry(String id) {
     _entries.removeWhere((e) => e.id == id);
-    notifyListeners();
   }
 
   void _validateEntry(String title, String body) {

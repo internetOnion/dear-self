@@ -1,5 +1,4 @@
 import 'package:dear_self/services/journaling_service.dart';
-import 'package:dear_self/ui/journals/journal_edit_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,17 +20,16 @@ class JournalEditPage extends StatefulWidget {
 }
 
 class _JournalEditPageState extends State<JournalEditPage> {
-  late final JournalEditViewModel _viewModel;
   late final TextEditingController _name;
 
   @override
   void initState() {
     super.initState();
     final journalId = widget.journalId;
-    _viewModel = journalId == null
-        ? JournalEditViewModel.create(widget.service)
-        : JournalEditViewModel.edit(widget.service, journalId);
-    _name = TextEditingController(text: _viewModel.initialName);
+    final journal = journalId == null
+        ? null
+        : widget.service.getJournalById(journalId)!;
+    _name = TextEditingController(text: journal?.name);
   }
 
   @override
@@ -43,14 +41,21 @@ class _JournalEditPageState extends State<JournalEditPage> {
   bool get _isEmpty => _name.text.trim().isEmpty;
 
   void _save() {
-    final error = _viewModel.save(_name.text);
+    final journalId = widget.journalId;
 
-    if (error == null) {
-      context.pop();
-    } else {
+    try {
+      if (journalId != null) {
+        widget.service.updateJournal(journalId, _name.text);
+      } else {
+        widget.service.createJournal(_name.text);
+      }
+    } on ArgumentError catch (e) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+          .showSnackBar(SnackBar(content: Text('${e.message}')));
+      return;
     }
+
+    context.pop();
   }
 
   @override
@@ -59,15 +64,14 @@ class _JournalEditPageState extends State<JournalEditPage> {
       appBar: AppBar(
         leading: const CloseButton(),
         centerTitle: true,
-        title: Text(_viewModel.isCreating ? 'New journal' : 'Rename journal'),
+        title: Text(
+          widget.journalId == null ? 'New journal' : 'Rename journal',
+        ),
         actions: [
-          ListenableBuilder(
-            listenable: _name,
-            builder: (context, _) => IconButton(
-              icon: const Icon(Icons.check),
-              tooltip: 'Save',
-              onPressed: _isEmpty ? null : _save,
-            ),
+          IconButton(
+            icon: const Icon(Icons.check),
+            tooltip: 'Save',
+            onPressed: _isEmpty ? null : _save,
           ),
         ],
       ),
@@ -79,6 +83,8 @@ class _JournalEditPageState extends State<JournalEditPage> {
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(hintText: 'Journal name'),
+            // Rebuild so the save button follows whether there is a name.
+            onChanged: (_) => setState(() {}),
             onEditingComplete: _save,
           ),
         ),
